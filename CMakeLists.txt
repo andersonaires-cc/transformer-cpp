@@ -19,6 +19,7 @@ add_executable(transformer
     src/attention/multi_head_attention.cpp
     src/operations/dropout.cpp
     src/operations/residual_connection.cpp
+    src/operations/feed_forward.cpp
 
 )
 

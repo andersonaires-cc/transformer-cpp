@@ -1,57 +1,36 @@
 
-#include "attention/multi_head_attention.hpp"
+#include "core/matrix.hpp"
+#include "operations/feed_forward.hpp"
 
 #include <iostream>
 
 int main() {
+    constexpr std::size_t modelDimension = 8;
+    constexpr std::size_t feedForwardDimension = 32;
 
-    // Quatro tokens, oito dimensoes.
-    Matrix X = {
-        {1.0, 0.0, 0.0, 1.0, 0.5, 0.2, 0.1, 0.3},
-        {0.0, 1.0, 0.0, 1.0, 0.2, 0.4, 0.6, 0.1},
-        {1.0, 1.0, 0.0, 0.0, 0.3, 0.5, 0.2, 0.7},
-        {0.0, 0.0, 1.0, 1.0, 0.6, 0.1, 0.4, 0.2}
+    Matrix input = {
+        {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8},
+        {0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9},
+        {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0},
+        {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1}
     };
 
-    const std::size_t modelDimension = 8;
-    const std::size_t numberOfHeads = 2;
-
-    // Criar Multi-Head Attention.
-    MultiHeadAttention multiHeadAttention(
+    FeedForward feedForward(
         modelDimension,
-        numberOfHeads
+        feedForwardDimension
     );
 
-    // Executar.
-    MultiHeadAttentionResult result =
-        multiHeadAttention.forward(X);
+    Matrix output = feedForward.forward(input);
 
-    std::cout << "Entrada X:\n";
-    X.print();
+    std::cout << "Entrada:\n";
+    input.print();
 
-    std::cout << "\nQuantidade de cabecas: "
-              << result.attentionWeights.size()
-              << "\n";
-
-    // Exibir os pesos de cada cabeca.
-    for (std::size_t h = 0;
-         h < result.attentionWeights.size();
-         ++h) {
-
-        std::cout << "\nPesos de atencao - Cabeca "
-                  << h + 1 << ":\n";
-
-        result.attentionWeights[h].print();
-    }
-
-    std::cout << "\nSaida do Multi-Head Attention:\n";
-    result.output.print();
+    std::cout << "\nSaida da Feed Forward:\n";
+    output.print();
 
     std::cout << "\nDimensoes da saida: "
-              << result.output.rows()
-              << " x "
-              << result.output.cols()
-              << "\n";
+              << output.rows() << " x "
+              << output.cols() << '\n';
 
     return 0;
 }
