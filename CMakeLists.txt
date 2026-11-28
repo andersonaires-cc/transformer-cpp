@@ -10,6 +10,7 @@ add_executable(transformer
     src/main.cpp
     src/core/matrix.cpp
     src/embedding/embedding.cpp
+    src/positional/positional_encoding.cpp
 )
 
 target_include_directories(transformer
