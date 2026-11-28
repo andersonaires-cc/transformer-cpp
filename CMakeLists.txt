@@ -20,6 +20,7 @@ add_executable(transformer
     src/operations/dropout.cpp
     src/operations/residual_connection.cpp
     src/operations/feed_forward.cpp
+    src/transformer/encoder/transformer_encoder.cpp
 
 )
 
