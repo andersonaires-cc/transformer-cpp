@@ -16,6 +16,7 @@ add_executable(transformer
     src/positional/positional_encoding.cpp
     src/attention/scaled_dot_product.cpp
     src/attention/self_attention.cpp
+    src/attention/multi_head_attention.cpp
 )
 
 target_include_directories(transformer

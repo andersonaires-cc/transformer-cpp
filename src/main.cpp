@@ -1,40 +1,51 @@
 
-#include "attention/self_attention.hpp"
+#include "attention/multi_head_attention.hpp"
 
 #include <iostream>
 
 int main() {
 
-    // Entrada com quatro tokens e quatro features.
+    // Quatro tokens, oito dimensoes.
     Matrix X = {
-        {1.0, 0.0, 0.0, 1.0},
-        {0.0, 1.0, 0.0, 1.0},
-        {1.0, 1.0, 0.0, 0.0},
-        {0.0, 0.0, 1.0, 1.0}
+        {1.0, 0.0, 0.0, 1.0, 0.5, 0.2, 0.1, 0.3},
+        {0.0, 1.0, 0.0, 1.0, 0.2, 0.4, 0.6, 0.1},
+        {1.0, 1.0, 0.0, 0.0, 0.3, 0.5, 0.2, 0.7},
+        {0.0, 0.0, 1.0, 1.0, 0.6, 0.1, 0.4, 0.2}
     };
 
-    const std::size_t modelDimension = 4;
+    const std::size_t modelDimension = 8;
+    const std::size_t numberOfHeads = 2;
 
-    // Criar Self-Attention.
-    SelfAttention selfAttention(modelDimension);
+    // Criar Multi-Head Attention.
+    MultiHeadAttention multiHeadAttention(
+        modelDimension,
+        numberOfHeads
+    );
 
-    // Executar mecanismo de atenção.
-    AttentionResult result = selfAttention.forward(X);
+    // Executar.
+    MultiHeadAttentionResult result =
+        multiHeadAttention.forward(X);
 
     std::cout << "Entrada X:\n";
     X.print();
 
-    std::cout << "\nPesos de atencao:\n";
-    result.weights.print();
-
-    std::cout << "\nSaida do Self-Attention:\n";
-    result.output.print();
-
-    std::cout << "\nDimensoes dos pesos: "
-              << result.weights.rows()
-              << " x "
-              << result.weights.cols()
+    std::cout << "\nQuantidade de cabecas: "
+              << result.attentionWeights.size()
               << "\n";
+
+    // Exibir os pesos de cada cabeca.
+    for (std::size_t h = 0;
+         h < result.attentionWeights.size();
+         ++h) {
+
+        std::cout << "\nPesos de atencao - Cabeca "
+                  << h + 1 << ":\n";
+
+        result.attentionWeights[h].print();
+    }
+
+    std::cout << "\nSaida do Multi-Head Attention:\n";
+    result.output.print();
 
     std::cout << "\nDimensoes da saida: "
               << result.output.rows()
