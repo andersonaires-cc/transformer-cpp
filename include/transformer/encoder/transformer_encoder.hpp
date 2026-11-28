@@ -6,6 +6,7 @@
 #include "attention/multi_head_attention.hpp"
 #include "operations/feed_forward.hpp"
 #include "operations/residual_connection.hpp"
+#include "transformer/masks/attention_mask.hpp"
 
 #include <cstddef>
 
@@ -20,6 +21,12 @@ public:
 
     Matrix forward(
         const Matrix& input,
+        bool training = true
+    );
+
+    Matrix forward(
+        const Matrix& input,
+        const AttentionMask& paddingMask,
         bool training = true
     );
 

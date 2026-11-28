@@ -1,3 +1,4 @@
+
 #ifndef TRANSFORMER_SCALED_DOT_PRODUCT_HPP
 #define TRANSFORMER_SCALED_DOT_PRODUCT_HPP
 
@@ -8,17 +9,14 @@ struct AttentionResult {
     Matrix weights;
 };
 
-class ScaledDotProductAttention 
-{
-
+class ScaledDotProductAttention {
 public:
     static AttentionResult forward(
         const Matrix& Q,
         const Matrix& K,
-        const Matrix& V
-    );    
+        const Matrix& V,
+        const Matrix* mask = nullptr
+    );
 };
-
-
 
 #endif

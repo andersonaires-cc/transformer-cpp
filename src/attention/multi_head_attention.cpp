@@ -1,6 +1,5 @@
 
 #include "attention/multi_head_attention.hpp"
-
 #include "attention/scaled_dot_product.hpp"
 
 #include <stdexcept>
@@ -16,7 +15,7 @@ MultiHeadAttention::MultiHeadAttention(
 
     if (modelDimension == 0 || numberOfHeads == 0) {
         throw std::invalid_argument(
-            "As dimensoes do Multi-Head Attention devem ser maiores que zero."
+            "As dimensoes devem ser maiores que zero."
         );
     }
 
@@ -28,87 +27,85 @@ MultiHeadAttention::MultiHeadAttention(
 
     headDimension_ = modelDimension / numberOfHeads;
 
-    // Criar as projecoes independentes de cada cabeca.
     for (std::size_t i = 0; i < numberOfHeads_; ++i) {
-
         queryProjections_.emplace_back(
-            modelDimension_,
-            headDimension_
+            modelDimension_, headDimension_
         );
 
         keyProjections_.emplace_back(
-            modelDimension_,
-            headDimension_
+            modelDimension_, headDimension_
         );
 
         valueProjections_.emplace_back(
-            modelDimension_,
-            headDimension_
+            modelDimension_, headDimension_
         );
     }
 }
 
 MultiHeadAttentionResult MultiHeadAttention::forward(
-    const Matrix& input
+    const Matrix& input,
+    const Matrix* mask
+) const {
+    return forward(input, input, input, mask);
+}
+
+MultiHeadAttentionResult MultiHeadAttention::forward(
+    const Matrix& query,
+    const Matrix& key,
+    const Matrix& value,
+    const Matrix* mask
 ) const {
 
-    if (input.cols() != modelDimension_) {
+    if (query.cols() != modelDimension_ ||
+        key.cols() != modelDimension_ ||
+        value.cols() != modelDimension_) {
+
         throw std::invalid_argument(
-            "A dimensao da entrada e incompatível com modelDimension."
+            "Q, K e V devem possuir modelDimension features."
         );
     }
 
-    const std::size_t sequenceLength = input.rows();
+    if (key.rows() != value.rows()) {
+        throw std::invalid_argument(
+            "K e V devem possuir a mesma quantidade de posicoes."
+        );
+    }
 
-    // Matriz que recebera a concatenacao das cabecas.
-    Matrix concatenated(
-        sequenceLength,
-        modelDimension_
-    );
+    if (query.rows() == 0 || key.rows() == 0) {
+        throw std::invalid_argument(
+            "As sequencias de atencao nao podem ser vazias."
+        );
+    }
+
+    Matrix concatenated(query.rows(), modelDimension_);
 
     std::vector<Matrix> allAttentionWeights;
-
     allAttentionWeights.reserve(numberOfHeads_);
 
-    // Executar cada cabeca independentemente.
     for (std::size_t h = 0; h < numberOfHeads_; ++h) {
 
-        // 1. Projetar Query.
-        Matrix Q = queryProjections_[h].forward(input);
+        Matrix Q = queryProjections_[h].forward(query);
+        Matrix K = keyProjections_[h].forward(key);
+        Matrix V = valueProjections_[h].forward(value);
 
-        // 2. Projetar Key.
-        Matrix K = keyProjections_[h].forward(input);
-
-        // 3. Projetar Value.
-        Matrix V = valueProjections_[h].forward(input);
-
-        // 4. Calcular Scaled Dot-Product Attention.
         AttentionResult attention =
-            ScaledDotProductAttention::forward(Q, K, V);
+            ScaledDotProductAttention::forward(
+                Q, K, V, mask
+            );
 
-        // 5. Armazenar os pesos de atencao.
         allAttentionWeights.push_back(attention.weights);
 
-        // 6. Concatenar a saida da cabeca.
-        const std::size_t columnOffset = h * headDimension_;
+        const std::size_t offset = h * headDimension_;
 
-        for (std::size_t i = 0; i < sequenceLength; ++i) {
-
+        for (std::size_t i = 0; i < query.rows(); ++i) {
             for (std::size_t j = 0; j < headDimension_; ++j) {
-
-                concatenated(
-                    i,
-                    columnOffset + j
-                ) = attention.output(i, j);
+                concatenated(i, offset + j) =
+                    attention.output(i, j);
             }
         }
     }
 
-    // 7. Aplicar a projecao final W^O.
     Matrix output = outputProjection_.forward(concatenated);
 
-    return {
-        output,
-        allAttentionWeights
-    };
+    return {output, allAttentionWeights};
 }

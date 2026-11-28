@@ -34,37 +34,65 @@ TransformerEncoder::TransformerEncoder(
     }
 }
 
+
 Matrix TransformerEncoder::forward(
     const Matrix& input,
     bool training
 ) {
     if (input.cols() != modelDimension_) {
         throw std::invalid_argument(
-            "A dimensao da entrada e incompatível com modelDimension."
+            "Dimensao de entrada incompatível."
         );
     }
 
-    // Subcamada 1: Multi-Head Self-Attention
     MultiHeadAttentionResult attentionResult =
         multiHeadAttention_.forward(input);
 
-    // Dropout + conexão residual + LayerNorm
     Matrix attentionOutput = attentionResidual_.forward(
         input,
         attentionResult.output,
         training
     );
 
-    // Subcamada 2: Feed Forward Network
     Matrix feedForwardOutput =
         feedForward_.forward(attentionOutput);
 
-    // Dropout + conexão residual + LayerNorm
-    Matrix encoderOutput = feedForwardResidual_.forward(
+    return feedForwardResidual_.forward(
         attentionOutput,
         feedForwardOutput,
         training
     );
+}
 
-    return encoderOutput;
+Matrix TransformerEncoder::forward(
+    const Matrix& input,
+    const AttentionMask& paddingMask,
+    bool training
+) {
+    if (input.cols() != modelDimension_) {
+        throw std::invalid_argument(
+            "Dimensao de entrada incompatível."
+        );
+    }
+
+    MultiHeadAttentionResult attentionResult =
+        multiHeadAttention_.forward(
+            input,
+            &paddingMask.values()
+        );
+
+    Matrix attentionOutput = attentionResidual_.forward(
+        input,
+        attentionResult.output,
+        training
+    );
+
+    Matrix feedForwardOutput =
+        feedForward_.forward(attentionOutput);
+
+    return feedForwardResidual_.forward(
+        attentionOutput,
+        feedForwardOutput,
+        training
+    );
 }

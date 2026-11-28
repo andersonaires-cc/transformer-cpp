@@ -20,8 +20,18 @@ public:
         std::size_t numberOfHeads
     );
 
+    // Self-Attention
     MultiHeadAttentionResult forward(
-        const Matrix& input
+        const Matrix& input,
+        const Matrix* mask = nullptr
+    ) const;
+
+    // Atenção com Q, K e V independentes
+    MultiHeadAttentionResult forward(
+        const Matrix& query,
+        const Matrix& key,
+        const Matrix& value,
+        const Matrix* mask = nullptr
     ) const;
 
 private:

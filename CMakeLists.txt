@@ -21,6 +21,8 @@ add_executable(transformer
     src/operations/residual_connection.cpp
     src/operations/feed_forward.cpp
     src/transformer/encoder/transformer_encoder.cpp
+    src/transformer/masks/attention_mask.cpp
+    src/transformer/decoder/transformer_decoder.cpp
 
 )
 
