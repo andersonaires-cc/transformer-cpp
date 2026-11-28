@@ -17,6 +17,9 @@ add_executable(transformer
     src/attention/scaled_dot_product.cpp
     src/attention/self_attention.cpp
     src/attention/multi_head_attention.cpp
+    src/operations/dropout.cpp
+    src/operations/residual_connection.cpp
+
 )
 
 target_include_directories(transformer
