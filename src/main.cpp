@@ -1,72 +1,45 @@
 
-#include "embedding/embedding.hpp"
-#include "positional/positional_encoding.hpp"
+#include "attention/self_attention.hpp"
 
 #include <iostream>
-#include <vector>
-#include <string>
 
 int main() {
 
-    // 1. Criar vocabulario
-    Vocabulary vocabulary;
-
-    vocabulary.addToken("eu");
-    vocabulary.addToken("gosto");
-    vocabulary.addToken("de");
-    vocabulary.addToken("cafe");
-
-    // 2. Criar sequencia
-    std::vector<std::string> sentence = {
-        "eu",
-        "gosto",
-        "de",
-        "cafe"
+    // Entrada com quatro tokens e quatro features.
+    Matrix X = {
+        {1.0, 0.0, 0.0, 1.0},
+        {0.0, 1.0, 0.0, 1.0},
+        {1.0, 1.0, 0.0, 0.0},
+        {0.0, 0.0, 1.0, 1.0}
     };
 
-    // 3. Converter tokens em indices
-    std::vector<std::size_t> indices =
-        vocabulary.encode(sentence);
-
-    // 4. Configurar dimensoes
     const std::size_t modelDimension = 4;
-    const std::size_t maxSequenceLength = 100;
 
-    // 5. Criar Input Embedding
-    InputEmbedding embedding(
-        vocabulary.size(),
-        modelDimension
-    );
+    // Criar Self-Attention.
+    SelfAttention selfAttention(modelDimension);
 
-    Matrix embeddings = embedding.forward(indices);
+    // Executar mecanismo de atenção.
+    AttentionResult result = selfAttention.forward(X);
 
-    // 6. Criar Positional Encoding
-    PositionalEncoding positionalEncoding(
-        maxSequenceLength,
-        modelDimension
-    );
+    std::cout << "Entrada X:\n";
+    X.print();
 
-    Matrix positions = positionalEncoding.forward(
-        sentence.size()
-    );
+    std::cout << "\nPesos de atencao:\n";
+    result.weights.print();
 
-    // 7. Somar embeddings e posicoes
-    Matrix input = embeddings + positions;
+    std::cout << "\nSaida do Self-Attention:\n";
+    result.output.print();
 
-    // 8. Exibir resultados
-    std::cout << "Input Embedding:\n";
-    embeddings.print();
-
-    std::cout << "\nPositional Encoding:\n";
-    positions.print();
-
-    std::cout << "\nEntrada final do Transformer:\n";
-    input.print();
-
-    std::cout << "\nDimensoes da entrada: "
-              << input.rows()
+    std::cout << "\nDimensoes dos pesos: "
+              << result.weights.rows()
               << " x "
-              << input.cols()
+              << result.weights.cols()
+              << "\n";
+
+    std::cout << "\nDimensoes da saida: "
+              << result.output.rows()
+              << " x "
+              << result.output.cols()
               << "\n";
 
     return 0;

@@ -9,8 +9,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(transformer
     src/main.cpp
     src/core/matrix.cpp
+    src/operations/activations.cpp
+    src/operations/linear.cpp
+    src/operations/normalization.cpp
     src/embedding/embedding.cpp
     src/positional/positional_encoding.cpp
+    src/attention/scaled_dot_product.cpp
+    src/attention/self_attention.cpp
 )
 
 target_include_directories(transformer
