@@ -23,6 +23,7 @@ add_executable(transformer
     src/transformer/encoder/transformer_encoder.cpp
     src/transformer/masks/attention_mask.cpp
     src/transformer/decoder/transformer_decoder.cpp
+    src/transformer/output/output_projection.cpp
 
 )
 
