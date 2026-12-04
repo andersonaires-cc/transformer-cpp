@@ -24,6 +24,10 @@ add_executable(transformer
     src/transformer/masks/attention_mask.cpp
     src/transformer/decoder/transformer_decoder.cpp
     src/transformer/output/output_projection.cpp
+    src/embedding/embedding.cpp
+    src/positional/positional_encoding.cpp
+    src/transformer/encoder/transformer_encoder.cpp
+    src/transformer/transformer.cpp
 
 )
 

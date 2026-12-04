@@ -1,41 +1,79 @@
 
-#include "core/matrix.hpp"
-#include "transformer/output/output_projection.hpp"
+#include "embedding/embedding.hpp"
+#include "positional/positional_encoding.hpp"
+#include "transformer/transformer.hpp"
 
 #include <iostream>
+#include <vector>
 
 int main() {
-    constexpr std::size_t modelDimension = 8;
-    constexpr std::size_t vocabularySize = 10;
 
-    Matrix decoderOutput = {
-        {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8},
-        {0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9},
-        {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0},
-        {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1}
-    };
+    // 1. Vocabulário
+    Vocabulary vocabulary;
 
-    OutputProjection outputProjection(
-        modelDimension,
-        vocabularySize
+    vocabulary.addToken("eu");
+    vocabulary.addToken("gosto");
+    vocabulary.addToken("de");
+    vocabulary.addToken("cafe");
+
+    // 2. Configurações
+    const std::size_t modelDimension = 8;
+    const std::size_t numberOfHeads = 2;
+    const std::size_t feedForwardDimension = 32;
+    const std::size_t numberOfLayers = 6;
+
+    // 3. Codificação dos tokens
+    std::vector<std::size_t> tokens =
+        vocabulary.encode({
+            "eu", "gosto", "de", "cafe"
+        });
+
+    // 4. Input Embedding
+    InputEmbedding embedding(
+        vocabulary.size(),
+        modelDimension
     );
 
-    OutputProjectionResult result =
-        outputProjection.forward(decoderOutput);
+    Matrix embeddings = embedding.forward(tokens);
 
-    std::cout << "Logits:\n";
-    result.logits.print();
+    // 5. Positional Encoding
+    PositionalEncoding positionalEncoding(
+        100,
+        modelDimension
+    );
 
-    std::cout << "\nProbabilidades:\n";
-    result.probabilities.print();
+    Matrix positions = positionalEncoding.forward(
+        embeddings.rows()
+    );
 
-    std::cout << "\nDimensoes dos logits: "
-              << result.logits.rows() << " x "
-              << result.logits.cols() << '\n';
+    Matrix input = embeddings + positions;
 
-    std::cout << "Dimensoes das probabilidades: "
-              << result.probabilities.rows() << " x "
-              << result.probabilities.cols() << '\n';
+    // 6. Transformer Encoder com seis camadas
+    TransformerEncoderStack encoder(
+        numberOfLayers,
+        modelDimension,
+        numberOfHeads,
+        feedForwardDimension
+    );
+    // 7. Forward
+    Matrix output = encoder.forward(input);
+
+    // 8. Resultados
+    std::cout << "Quantidade de camadas: "
+              << encoder.numberOfLayers()
+              << '\n';
+
+    std::cout << "\nEntrada do Transformer:\n";
+    input.print();
+
+    std::cout << "\nSaida do Transformer Encoder:\n";
+    output.print();
+
+    std::cout << "\nDimensoes da saida: "
+              << output.rows()
+              << " x "
+              << output.cols()
+              << '\n';
 
     return 0;
 }
